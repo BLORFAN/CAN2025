@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutoriel CAN - Conversion Analogique-Numérique</title>
+    <style>
+        :root {
+            --primary: #4a6fa5;
+            --secondary: #6b8cbc;
+            --accent: #ff6b6b;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --info: #17a2b8;
+            --formula-color: #e83e8c;
+            --important-color: #d63384;
+            --definition-color: #0dcaf0;
+            --example-color: #fd7e14;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 30px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .tab:hover {
+            background-color: #e9ecef;
+        }
+        
+        .tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .content-section {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        h3 {
+            color: var(--secondary);
+            margin: 20px 0 10px;
+        }
+        
+        .card {
+            background-color: var(--light);
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .definition {
+            background-color: #e8f4fd;
+            border-left-color: var(--definition-color);
+        }
+        
+        .example {
+            background-color: #fff3cd;
+            border-left-color: var(--example-color);
+        }
+        
+        .formula {
+            background-color: #f8d7da;
+            border-left-color: var(--formula-color);
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-align: center;
+            padding: 15px;
+            font-size: 1.2rem;
+            color: var(--formula-color);
+            margin: 15px 0;
+        }
+        
+        .formula-details {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--info);
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .calculation-step {
+            background-color: #e9ecef;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 4px;
+            border-left: 3px solid var(--primary);
+        }
+        
+        .interactive-area {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #dee2e6;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: var(--secondary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: var(--dark);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+        
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #d4edda;
+            border-radius: 4px;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+            display: none;
+        }
+        
+        .exercise {
+            background-color: #e2e3e5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .exercise h4 {
+            color: var(--dark);
+            margin-bottom: 15px;
+        }
+        
+        .solution {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #d1ecf1;
+            border-radius: 4px;
+            border: 1px solid #bee5eb;
+            display: none;
+        }
+        
+        .calculator {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .calculator-box {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .visualization {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-top: 30px;
+        }
+        
+        .signal-graph {
+            height: 200px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin-top: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            color: #6c757d;
+            font-size: 0.9rem;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            border-top: 3px solid var(--primary);
+        }
+        
+        .teacher-access {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .teacher-controls {
+            display: none;
+            margin: 15px 0;
+        }
+        
+        .important {
+            color: var(--important-color);
+            font-weight: bold;
+        }
+        
+        .keyword {
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .value {
+            color: var(--success);
+            font-weight: bold;
+        }
+        
+        .unit {
+            color: var(--warning);
+            font-style: italic;
+        }
+        
+        .simulation-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .simulation-controls {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .simulation-display {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            text-align: center;
+        }
+        
+        .converter-schema {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin: 15px 0;
+            background-color: #f8f9fa;
+            padding: 10px;
+        }
+        
+        .signal-display {
+            width: 100%;
+            height: 300px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .digital-output {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            background-color: #343a40;
+            color: #28a745;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        .schema-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .schema-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .detailed-calculation {
+            background-color: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid var(--info);
+        }
+        
+        .calculation-header {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .author-signature {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: rgba(74, 111, 165, 0.1);
+            border-radius: 5px;
+            display: inline-block;
+        }
+        
+        @media (max-width: 768px) {
+            .calculator, .simulation-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Conversion Analogique-Numérique</h1>
+            <p class="subtitle">Comprendre les principes fondamentaux de la conversion CAN</p>
+        </header>
+        
+        <div class="nav-tabs">
+            <div class="tab active" data-target="intro">Introduction</div>
+            <div class="tab" data-target="definitions">Définitions</div>
+            <div class="tab" data-target="calculs">Calculs Détaillés</div>
+            <div class="tab" data-target="simulation">Simulation</div>
+            <div class="tab" data-target="examples">Exemples</div>
+            <div class="tab" data-target="exercises">Exercices</div>
+        </div>
+        
+        <!-- Section Introduction -->
+        <section id="intro" class="content-section active">
+            <h2>Introduction à la Conversion Analogique-Numérique</h2>
+            <p>La <span class="keyword">conversion analogique-numérique (CAN)</span> est une opération fondamentale en électronique qui permet de transformer un <span class="important">signal analogique continu</span> en une série de <span class="important">valeurs numériques discrètes</span>.</p>
+            
+            <div class="card">
+                <p>Cette conversion est essentielle pour permettre aux <span class="keyword">systèmes numériques</span> (comme les microcontrôleurs et les ordinateurs) de traiter des signaux provenant du monde réel, qui sont par nature <span class="important">analogiques</span>.</p>
+            </div>
+            
+            <div class="schema-container">
+                <div class="schema-title">Schéma de principe de la conversion A/N</div>
+                <img src="images/CAN.png" alt="Schéma du convertisseur Analogique-Numérique" class="converter-schema">
+                <p class="unit">Figure 1: Conversion du signal analogique Ve(t) en valeurs numériques N avec une période d'échantillonnage Te</p>
+            </div>
+            
+            <h3>Applications courantes</h3>
+            <ul>
+                <li>Acquisition de données à partir de <span class="keyword">capteurs</span> (température, pression, luminosité)</li>
+                <li>Traitement du son et de la musique numérique</li>
+                <li>Imagerie numérique (caméras, scanners)</li>
+                <li>Contrôle de processus industriels</li>
+                <li>Systèmes de communication</li>
+            </ul>
+            
+            <div class="interactive-area">
+                <h3>Visualisation du processus de conversion</h3>
+                <p>Utilisez le curseur pour modifier la tension d'entrée et observez la valeur numérique correspondante :</p>
+                
+                <div class="input-group">
+                    <label for="voltage-input">Tension d'entrée <span class="unit">(V)</span> :</label>
+                    <input type="range" id="voltage-input" min="0" max="5" step="0.1" value="2.5">
+                    <span id="voltage-value" class="value">2.5 V</span>
+                </div>
+                
+                <div class="input-group">
+                    <label for="resolution-select">Résolution du CAN :</label>
+                    <select id="resolution-select">
+                        <option value="8">8 bits <span class="value">(256 valeurs)</span></option>
+                        <option value="10" selected>10 bits <span class="value">(1024 valeurs)</span></option>
+                        <option value="12">12 bits <span class="value">(4096 valeurs)</span></option>
+                        <option value="16">16 bits <span class="value">(65536 valeurs)</span></option>
+                    </select>
+                </div>
+                
+                <button id="calculate-btn">Calculer la valeur numérique</button>
+                
+                <div class="result" id="conversion-result">
+                    <!-- Le résultat sera affiché ici -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Définitions -->
+        <section id="definitions" class="content-section">
+            <h2>Définitions fondamentales</h2>
+            
+            <div class="card definition">
+                <h3>Nombre de bits <span class="unit">(n)</span></h3>
+                <p>Le nombre de bits d'un convertisseur analogique-numérique correspond au nombre de digits du mot numérique de sortie.</p>
+                <p>Exemple : Un CAN <span class="value">10 bits</span> permet de réaliser <span class="value">2<sup>10</sup> = 1024</span> valeurs différentes, de <span class="value">0</span> à <span class="value">1023</span>.</p>
+            </div>
+            
+            <div class="card definition">
+                <h3>Période d'échantillonnage <span class="unit">(T<sub>e</sub>)</span></h3>
+                <p>C'est le temps entre deux échantillons. Pour une carte <span class="keyword">Arduino UNO</span>, <span class="value">T<sub>e</sub> = 100µs</span>, ce qui permet d'obtenir jusqu'à <span class="value">10 000</span> échantillons par seconde.</p>
+            </div>
+            
+            <div class="card definition">
+                <h3>Pleine échelle <span class="unit">(PE)</span></h3>
+                <p>C'est l'étendue de mesure du signal analogique en entrée. Pour une carte <span class="keyword">Arduino</span>, <span class="value">PE = 5V</span>.</p>
+            </div>
+            
+            <div class="card definition">
+                <h3>Pas de conversion <span class="unit">(Quantum q)</span></h3>
+                <p>C'est la plus petite variation de tension détectable par le convertisseur.</p>
+                <div class="formula">q = PE / (2<sup>n</sup> - 1)</div>
+                <p>Pour un <span class="keyword">Arduino</span> (<span class="value">PE=5V</span>, <span class="value">n=10</span>) : <span class="value">q = 5 / 1023 ≈ 4,88 mV</span></p>
+            </div>
+            
+            <div class="interactive-area">
+                <h3>Calculateur de pas de conversion</h3>
+                
+                <div class="input-group">
+                    <label for="pe-input">Pleine échelle <span class="unit">(V)</span> :</label>
+                    <input type="number" id="pe-input" min="0" step="0.1" value="5">
+                </div>
+                
+                <div class="input-group">
+                    <label for="bits-input">Nombre de bits :</label>
+                    <input type="number" id="bits-input" min="1" max="24" value="10">
+                </div>
+                
+                <button id="calculate-quantum">Calculer le quantum</button>
+                
+                <div class="result" id="quantum-result">
+                    <!-- Le résultat sera affiché ici -->
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Calculs Détaillés -->
+        <section id="calculs" class="content-section">
+            <h2>Calculs Détaillés et Applications Numériques</h2>
+            
+            <div class="card">
+                <p>Cette section présente en détail les formules fondamentales de la conversion analogique-numérique avec des exemples d'application numérique pas à pas.</p>
+            </div>
+            
+            <h3>1. Calcul du Quantum (Pas de Conversion)</h3>
+            
+            <div class="formula-details">
+                <p class="calculation-header">Formule fondamentale :</p>
+                <div class="formula">q = PE / (2<sup>n</sup> - 1)</div>
+                <p>Où :</p>
+                <ul>
+                    <li><span class="unit">q</span> : Quantum ou pas de conversion (en volts)</li>
+                    <li><span class="unit">PE</span> : Pleine échelle du convertisseur (en volts)</li>
+                    <li><span class="unit">n</span> : Nombre de bits du convertisseur</li>
+                </ul>
+            </div>
+            
+            <div class="detailed-calculation">
+                <p class="calculation-header">Application numérique - Arduino Uno :</p>
+                <div class="calculation-step">
+                    <p>Données : PE = <span class="value">5V</span>, n = <span class="value">10 bits</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Nombre de valeurs possibles : 2<sup>10</sup> - 1 = <span class="value">1024 - 1 = 1023</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Calcul : q = 5V / 1023 = <span class="value">0,004887 V</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Conversion en millivolts : 0,004887 × 1000 = <span class="value">4,887 mV</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p><strong>Conclusion :</strong> Le quantum de l'Arduino Uno est d'environ <span class="value">4,89 mV</span>. Cela signifie que chaque incrément de la valeur numérique correspond à une variation de 4,89 mV de la tension d'entrée.</p>
+                </div>
+            </div>
+            
+            <h3>2. Calcul de la Valeur Numérique N<sub>s</sub></h3>
+            
+            <div class="formula-details">
+                <p class="calculation-header">Formule fondamentale :</p>
+                <div class="formula">N<sub>s</sub> = V<sub>e</sub> / q</div>
+                <p>Ou de manière équivalente :</p>
+                <div class="formula">N<sub>s</sub> = V<sub>e</sub> × (2<sup>n</sup> - 1) / PE</div>
+                <p>Où :</p>
+                <ul>
+                    <li><span class="unit">N<sub>s</sub></span> : Valeur numérique de sortie</li>
+                    <li><span class="unit">V<sub>e</sub></span> : Tension d'entrée (en volts)</li>
+                    <li><span class="unit">q</span> : Quantum (en volts)</li>
+                    <li><span class="unit">PE</span> : Pleine échelle (en volts)</li>
+                    <li><span class="unit">n</span> : Nombre de bits</li>
+                </ul>
+            </div>
+            
+            <div class="detailed-calculation">
+                <p class="calculation-header">Application numérique - Exemple détaillé :</p>
+                <div class="calculation-step">
+                    <p>Données : V<sub>e</sub> = <span class="value">3,2V</span>, PE = <span class="value">5V</span>, n = <span class="value">10 bits</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Calcul du quantum : q = 5V / (2<sup>10</sup> - 1) = 5V / 1023 = <span class="value">0,004887 V</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Calcul de N<sub>s</sub> : N<sub>s</sub> = 3,2V / 0,004887V = <span class="value">654,7</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Arrondi à l'entier le plus proche : <span class="value">655</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Vérification avec la deuxième formule : N<sub>s</sub> = 3,2V × 1023 / 5V = <span class="value">654,72</span> → <span class="value">655</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p><strong>Conclusion :</strong> Pour une tension d'entrée de 3,2V, la valeur numérique est <span class="value">655</span>.</p>
+                </div>
+            </div>
+            
+            <h3>3. Calcul de la Tension d'Entrée V<sub>e</sub> à partir de N<sub>s</sub></h3>
+            
+            <div class="formula-details">
+                <p class="calculation-header">Formule fondamentale :</p>
+                <div class="formula">V<sub>e</sub> = N<sub>s</sub> × q</div>
+                <p>Ou de manière équivalente :</p>
+                <div class="formula">V<sub>e</sub> = N<sub>s</sub> × PE / (2<sup>n</sup> - 1)</div>
+                <p>Où :</p>
+                <ul>
+                    <li><span class="unit">V<sub>e</sub></span> : Tension d'entrée (en volts)</li>
+                    <li><span class="unit">N<sub>s</sub></span> : Valeur numérique de sortie</li>
+                    <li><span class="unit">q</span> : Quantum (en volts)</li>
+                    <li><span class="unit">PE</span> : Pleine échelle (en volts)</li>
+                    <li><span class="unit">n</span> : Nombre de bits</li>
+                </ul>
+            </div>
+            
+            <div class="detailed-calculation">
+                <p class="calculation-header">Application numérique - Exemple détaillé :</p>
+                <div class="calculation-step">
+                    <p>Données : N<sub>s</sub> = <span class="value">512</span>, PE = <span class="value">5V</span>, n = <span class="value">10 bits</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Calcul du quantum : q = 5V / (2<sup>10</sup> - 1) = 5V / 1023 = <span class="value">0,004887 V</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Calcul de V<sub>e</sub> : V<sub>e</sub> = 512 × 0,004887V = <span class="value">2,502 V</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p>Vérification avec la deuxième formule : V<sub>e</sub> = 512 × 5V / 1023 = <span class="value">2,502 V</span></p>
+                </div>
+                <div class="calculation-step">
+                    <p><strong>Conclusion :</strong> Pour une valeur numérique de 512, la tension d'entrée est d'environ <span class="value">2,50 V</span>.</p>
+                </div>
+            </div>
+            
+            <div class="calculator">
+                <div class="calculator-box">
+                    <h3>Calculateur de valeur numérique</h3>
+                    
+                    <div class="input-group">
+                        <label for="ve-input">Tension d'entrée <span class="unit">V<sub>e</sub> (V)</span> :</label>
+                        <input type="number" id="ve-input" min="0" step="0.01" value="2.5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="pe-calc">Pleine échelle <span class="unit">PE (V)</span> :</label>
+                        <input type="number" id="pe-calc" min="0" step="0.1" value="5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="bits-calc">Nombre de bits :</label>
+                        <input type="number" id="bits-calc" min="1" max="24" value="10">
+                    </div>
+                    
+                    <button id="calculate-ns">Calculer <span class="unit">N<sub>s</sub></span></button>
+                    
+                    <div class="result" id="ns-result">
+                        <!-- Le résultat sera affiché ici -->
+                    </div>
+                </div>
+                
+                <div class="calculator-box">
+                    <h3>Calculateur de tension à partir de <span class="unit">N<sub>s</sub></span></h3>
+                    
+                    <div class="input-group">
+                        <label for="ns-input">Valeur numérique <span class="unit">N<sub>s</sub></span> :</label>
+                        <input type="number" id="ns-input" min="0" value="512">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="pe-reverse">Pleine échelle <span class="unit">PE (V)</span> :</label>
+                        <input type="number" id="pe-reverse" min="0" step="0.1" value="5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="bits-reverse">Nombre de bits :</label>
+                        <input type="number" id="bits-reverse" min="1" max="24" value="10">
+                    </div>
+                    
+                    <button id="calculate-ve">Calculer <span class="unit">V<sub>e</sub></span></button>
+                    
+                    <div class="result" id="ve-result">
+                        <!-- Le résultat sera affiché ici -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card example">
+                <h3>Résumé des Formules</h3>
+                <table style="width:100%; border-collapse: collapse; margin-top: 10px;">
+                    <tr style="background-color: var(--primary); color: white;">
+                        <th style="padding: 10px; text-align: left;">Calcul</th>
+                        <th style="padding: 10px; text-align: left;">Formule</th>
+                        <th style="padding: 10px; text-align: left;">Application</th>
+                    </tr>
+                    <tr style="background-color: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Quantum (q)</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">q = PE / (2<sup>n</sup> - 1)</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Déterminer la résolution</td>
+                    </tr>
+                    <tr style="background-color: white;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Valeur numérique (N<sub>s</sub>)</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">N<sub>s</sub> = V<sub>e</sub> / q</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Convertir tension → numérique</td>
+                    </tr>
+                    <tr style="background-color: #f8f9fa;">
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Tension (V<sub>e</sub>)</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">V<sub>e</sub> = N<sub>s</sub> × q</td>
+                        <td style="padding: 10px; border: 1px solid #dee2e6;">Convertir numérique → tension</td>
+                    </tr>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Section Simulation -->
+        <section id="simulation" class="content-section">
+            <h2>Simulation du Convertisseur Analogique-Numérique</h2>
+            
+            <div class="card">
+                <p>Cette simulation interactive vous permet de visualiser le processus de conversion d'un signal analogique en valeurs numériques.</p>
+            </div>
+            
+            <div class="schema-container">
+                <div class="schema-title">Principe de l'échantillonnage et de la quantification</div>
+                <img src="images/Echantionnage.png" alt="Schéma du convertisseur Analogique-Numérique" class="converter-schema">
+                <p class="unit">Figure 2: Le signal analogique Ve(t) est échantillonné à intervalle Te et converti en valeurs numériques N</p>
+            </div>
+            
+            <div class="simulation-container">
+                <div class="simulation-controls">
+                    <h3>Paramètres du CAN</h3>
+                    
+                    <div class="input-group">
+                        <label for="sim-pe">Pleine échelle <span class="unit">PE (V)</span> :</label>
+                        <input type="number" id="sim-pe" min="1" max="10" step="0.1" value="5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="sim-bits">Résolution (bits) :</label>
+                        <select id="sim-bits">
+                            <option value="8">8 bits</option>
+                            <option value="10" selected>10 bits</option>
+                            <option value="12">12 bits</option>
+                            <option value="16">16 bits</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="sim-te">Période d'échantillonnage <span class="unit">T<sub>e</sub> (ms)</span> :</label>
+                        <input type="number" id="sim-te" min="1" max="1000" step="10" value="100">
+                    </div>
+                    
+                    <h3>Signal d'entrée</h3>
+                    
+                    <div class="input-group">
+                        <label for="signal-type">Type de signal :</label>
+                        <select id="signal-type">
+                            <option value="sine" selected>Sinusoïdal</option>
+                            <option value="triangle">Triangulaire</option>
+                            <option value="sawtooth">Dent de scie</option>
+                            <option value="square">Carré</option>
+                            <option value="dc">Continu (DC)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signal-freq">Fréquence <span class="unit">(Hz)</span> :</label>
+                        <input type="number" id="signal-freq" min="0.1" max="10" step="0.1" value="1">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signal-amp">Amplitude <span class="unit">(V)</span> :</label>
+                        <input type="number" id="signal-amp" min="0.1" max="5" step="0.1" value="2.5">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="signal-offset">Offset <span class="unit">(V)</span> :</label>
+                        <input type="number" id="signal-offset" min="0" max="5" step="0.1" value="2.5">
+                    </div>
+                    
+                    <button id="start-simulation" class="btn-success">Démarrer la simulation</button>
+                    <button id="stop-simulation">Arrêter la simulation</button>
+                </div>
+                
+                <div class="simulation-display">
+                    <h3>Visualisation</h3>
+                    
+                    <div class="signal-display" id="signal-display">
+                        <!-- Le signal sera dessiné ici avec Canvas -->
+                        <canvas id="signal-canvas" width="600" height="300"></canvas>
+                    </div>
+                    
+                    <div class="digital-output" id="digital-output">
+                        Valeur numérique: <span id="digital-value">0000000000</span>
+                    </div>
+                    
+                    <div class="result" id="simulation-result">
+                        <!-- Les résultats de simulation seront affichés ici -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card example">
+                <h3>Explication de la simulation</h3>
+                <p>La simulation montre comment un signal analogique <span class="unit">V<sub>e</sub>(t)</span> est échantillonné à intervalle régulier <span class="unit">T<sub>e</sub></span> et converti en valeurs numériques <span class="unit">N</span>.</p>
+                <p>Chaque point rouge sur le graphique représente un échantillon converti en valeur numérique.</p>
+                <p>La valeur numérique est affichée en binaire en temps réel.</p>
+            </div>
+        </section>
+        
+        <!-- Section Exemples -->
+        <section id="examples" class="content-section">
+            <h2>Exemples corrigés</h2>
+            
+            <div class="teacher-access">
+                <h3>Accès Professeur</h3>
+                <p>Entrez le code pour afficher les solutions :</p>
+                <div class="input-group">
+                    <input type="password" id="teacher-code" placeholder="Code d'accès">
+                </div>
+                <button id="verify-code" class="btn-success">Vérifier le code</button>
+                <div class="teacher-controls">
+                    <button id="show-all-solutions" class="btn-warning">Afficher toutes les solutions</button>
+                    <button id="hide-all-solutions" class="btn-warning">Masquer toutes les solutions</button>
+                </div>
+            </div>
+            
+            <div class="card example">
+                <h3>Exemple 1 : Carte Arduino Uno</h3>
+                <p>La carte <span class="keyword">Arduino Uno</span> utilise un CAN <span class="value">10 bits</span> avec une pleine échelle de <span class="value">5V</span>.</p>
+                <p><strong>Question :</strong> Quelle est la valeur numérique obtenue pour une tension d'entrée de <span class="value">3,2V</span> ?</p>
+                <button class="show-solution" data-target="solution1">Voir la solution</button>
+                <div class="solution" id="solution1">
+                    <p><strong>Solution :</strong></p>
+                    <p><span class="unit">q = PE / (2<sup>n</sup> - 1) = 5 / (1024 - 1) = 5 / 1023 ≈ 0,004887 V</span></p>
+                    <p><span class="unit">N<sub>s</sub> = V<sub>e</sub> / q = 3,2 / 0,004887 ≈ 655</span></p>
+                    <p>La valeur numérique est donc <span class="value">655</span>.</p>
+                </div>
+            </div>
+            
+            <div class="card example">
+                <h3>Exemple 2 : CAN 12 bits</h3>
+                <p>Un CAN <span class="value">12 bits</span> a une pleine échelle de <span class="value">10V</span>.</p>
+                <p><strong>Question :</strong> Quelle est la plus petite variation de tension détectable ?</p>
+                <button class="show-solution" data-target="solution2">Voir la solution</button>
+                <div class="solution" id="solution2">
+                    <p><strong>Solution :</strong></p>
+                    <p>Le pas de conversion (quantum) est :</p>
+                    <p><span class="unit">q = PE / (2<sup>n</sup> - 1) = 10 / (4096 - 1) = 10 / 4095 ≈ 0,002442 V</span></p>
+                    <p>La plus petite variation détectable est donc d'environ <span class="value">2,44 mV</span>.</p>
+                </div>
+            </div>
+            
+            <div class="card example">
+                <h3>Exemple 3 : Reconstruction de tension</h3>
+                <p>Un CAN <span class="value">8 bits</span> avec <span class="value">PE = 5V</span> donne une valeur numérique de <span class="value">150</span>.</p>
+                <p><strong>Question :</strong> Quelle était approximativement la tension d'entrée ?</p>
+                <button class="show-solution" data-target="solution3">Voir la solution</button>
+                <div class="solution" id="solution3">
+                    <p><strong>Solution :</strong></p>
+                    <p><span class="unit">q = PE / (2<sup>n</sup> - 1) = 5 / (256 - 1) = 5 / 255 ≈ 0,01961 V</span></p>
+                    <p><span class="unit">V<sub>e</sub> = N<sub>s</sub> × q = 150 × 0,01961 ≈ 2,94 V</span></p>
+                    <p>La tension d'entrée était donc d'environ <span class="value">2,94 V</span>.</p>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Section Exercices -->
+        <section id="exercises" class="content-section">
+            <h2>Exercices pratiques</h2>
+            
+            <div class="teacher-access">
+                <h3>Accès Professeur</h3>
+                <p>Entrez le code pour afficher les solutions :</p>
+                <div class="input-group">
+                    <input type="password" id="teacher-code-ex" placeholder="Code d'accès">
+                </div>
+                <button id="verify-code-ex" class="btn-success">Vérifier le code</button>
+                <div class="teacher-controls" id="teacher-controls-ex">
+                    <button id="show-all-solutions-ex" class="btn-warning">Afficher toutes les solutions</button>
+                    <button id="hide-all-solutions-ex" class="btn-warning">Masquer toutes les solutions</button>
+                </div>
+            </div>
+            
+            <div class="exercise">
+                <h4>Exercice 1</h4>
+                <p>Un CAN <span class="value">10 bits</span> a une pleine échelle de <span class="value">3,3V</span>. Calculez le pas de conversion et déterminez la valeur numérique pour une tension d'entrée de <span class="value">2,1V</span>.</p>
+                <button class="show-solution" data-target="exercise1">Voir la correction</button>
+                <div class="solution" id="exercise1">
+                    <p><strong>Correction :</strong></p>
+                    <p><span class="unit">q = 3,3 / (1024 - 1) = 3,3 / 1023 ≈ 0,003226 V</span></p>
+                    <p><span class="unit">N<sub>s</sub> = 2,1 / 0,003226 ≈ 651</span></p>
+                    <p>Le pas de conversion est d'environ <span class="value">3,23 mV</span> et la valeur numérique est <span class="value">651</span>.</p>
+                </div>
+            </div>
+            
+            <div class="exercise">
+                <h4>Exercice 2</h4>
+                <p>Un système de mesure utilise un CAN <span class="value">16 bits</span> avec une pleine échelle de <span class="value">5V</span>. Quelle est la résolution en tension de ce système ?</p>
+                <button class="show-solution" data-target="exercise2">Voir la correction</button>
+                <div class="solution" id="exercise2">
+                    <p><strong>Correction :</strong></p>
+                    <p><span class="unit">q = 5 / (65536 - 1) = 5 / 65535 ≈ 0,0000763 V</span></p>
+                    <p>La résolution est d'environ <span class="value">76,3 µV</span>.</p>
+                </div>
+            </div>
+            
+            <div class="exercise">
+                <h4>Exercice 3</h4>
+                <p>Un signal analogique variant entre <span class="value">0V</span> et <span class="value">10V</span> est numérisé par un CAN <span class="value">12 bits</span>. Quelle est la valeur numérique correspondant à une tension de <span class="value">7,5V</span> ?</p>
+                <button class="show-solution" data-target="exercise3">Voir la correction</button>
+                <div class="solution" id="exercise3">
+                    <p><strong>Correction :</strong></p>
+                    <p><span class="unit">N<sub>s</sub> = V<sub>e</sub> × (2<sup>n</sup> - 1) / PE = 7,5 × (4096 - 1) / 10 = 7,5 × 4095 / 10 = 3071,25</span></p>
+                    <p>La valeur numérique est donc <span class="value">3071</span> (on arrondit à l'entier le plus proche).</p>
+                </div>
+            </div>
+            
+            <div class="interactive-area">
+                <h3>Testez vos connaissances</h3>
+                <p>Un CAN <span class="value">8 bits</span> a une pleine échelle de <span class="value">5V</span>. Quelle tension correspond à la valeur numérique <span class="value">128</span> ?</p>
+                
+                <div class="input-group">
+                    <label for="answer-input">Votre réponse <span class="unit">(V)</span> :</label>
+                    <input type="number" id="answer-input" step="0.01" min="0" max="5">
+                </div>
+                
+                <button id="check-answer">Vérifier la réponse</button>
+                
+                <div class="result" id="answer-result">
+                    <!-- Le résultat sera affiché ici -->
+                </div>
+            </div>
+        </section>
+        
+        <footer>
+            <p>Tutoriel sur la Conversion Analogique-Numérique - © 2023</p>
+            <div class="author-signature">
+                Dr. A. BLORFAN - Année  2025/2026
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Code professeur (à changer pour un usage réel)
+        const TEACHER_CODE = "15101971";
+        let teacherAccess = false;
+        
+        // Variables pour la simulation
+        let simulationInterval;
+        let simulationRunning = false;
+        let startTime = 0;
+        
+        // Navigation entre les onglets
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Retirer la classe active de tous les onglets
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                // Ajouter la classe active à l'onglet cliqué
+                tab.classList.add('active');
+                
+                // Masquer toutes les sections de contenu
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Afficher la section correspondante
+                const targetId = tab.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('active');
+                
+                // Si on quitte la simulation, l'arrêter
+                if (targetId !== 'simulation' && simulationRunning) {
+                    stopSimulation();
+                }
+            });
+        });
+        
+        // Vérification du code professeur
+        document.getElementById('verify-code').addEventListener('click', verifyTeacherCode);
+        document.getElementById('verify-code-ex').addEventListener('click', verifyTeacherCode);
+        
+        function verifyTeacherCode() {
+            const code = document.getElementById('teacher-code').value || document.getElementById('teacher-code-ex').value;
+            
+            if (code === TEACHER_CODE) {
+                teacherAccess = true;
+                document.querySelectorAll('.teacher-controls').forEach(control => {
+                    control.style.display = 'block';
+                });
+                alert('Code correct! Accès professeur activé.');
+            } else {
+                teacherAccess = false;
+                document.querySelectorAll('.teacher-controls').forEach(control => {
+                    control.style.display = 'none';
+                });
+                alert('Code incorrect. Accès refusé.');
+            }
+        }
+        
+        // Afficher/masquer les solutions (uniquement si accès professeur)
+        document.querySelectorAll('.show-solution').forEach(button => {
+            button.addEventListener('click', () => {
+                if (!teacherAccess) {
+                    alert('Accès réservé aux professeurs. Veuillez entrer le code d\'accès.');
+                    return;
+                }
+                
+                const targetId = button.getAttribute('data-target');
+                const solution = document.getElementById(targetId);
+                solution.style.display = solution.style.display === 'block' ? 'none' : 'block';
+            });
+        });
+        
+        // Afficher toutes les solutions
+        document.getElementById('show-all-solutions').addEventListener('click', showAllSolutions);
+        document.getElementById('show-all-solutions-ex').addEventListener('click', showAllSolutions);
+        
+        function showAllSolutions() {
+            if (!teacherAccess) {
+                alert('Accès réservé aux professeurs. Veuillez entrer le code d\'accès.');
+                return;
+            }
+            
+            document.querySelectorAll('.solution').forEach(solution => {
+                solution.style.display = 'block';
+            });
+        }
+        
+        // Masquer toutes les solutions
+        document.getElementById('hide-all-solutions').addEventListener('click', hideAllSolutions);
+        document.getElementById('hide-all-solutions-ex').addEventListener('click', hideAllSolutions);
+        
+        function hideAllSolutions() {
+            document.querySelectorAll('.solution').forEach(solution => {
+                solution.style.display = 'none';
+            });
+        }
+        
+        // Calculateur de conversion simple
+        document.getElementById('calculate-btn').addEventListener('click', () => {
+            const voltage = parseFloat(document.getElementById('voltage-input').value);
+            const resolution = parseInt(document.getElementById('resolution-select').value);
+            const maxValue = Math.pow(2, resolution) - 1;
+            const digitalValue = Math.round(voltage * maxValue / 5);
+            
+            document.getElementById('conversion-result').innerHTML = `
+                <p><strong>Résultat :</strong></p>
+                <p>Tension d'entrée : <span class="value">${voltage} V</span></p>
+                <p>Valeur numérique : <span class="value">${digitalValue}</span> (sur <span class="value">${maxValue}</span>)</p>
+                <p>En binaire (<span class="value">${resolution}</span> bits) : <span class="value">${digitalValue.toString(2).padStart(resolution, '0')}</span></p>
+            `;
+            document.getElementById('conversion-result').style.display = 'block';
+        });
+        
+        // Mise à jour de la valeur du curseur
+        document.getElementById('voltage-input').addEventListener('input', function() {
+            document.getElementById('voltage-value').textContent = this.value + ' V';
+            document.getElementById('voltage-value').className = 'value';
+        });
+        
+        // Calculateur de quantum
+        document.getElementById('calculate-quantum').addEventListener('click', () => {
+            const pe = parseFloat(document.getElementById('pe-input').value);
+            const bits = parseInt(document.getElementById('bits-input').value);
+            const maxValue = Math.pow(2, bits) - 1;
+            const quantum = pe / maxValue;
+            
+            document.getElementById('quantum-result').innerHTML = `
+                <p><strong>Résultat détaillé :</strong></p>
+                <p>Formule : <span class="unit">q = PE / (2<sup>n</sup> - 1)</span></p>
+                <p>Application numérique : <span class="unit">q = ${pe} / (2<sup>${bits}</sup> - 1) = ${pe} / ${maxValue}</span></p>
+                <p>Quantum : <span class="value">${quantum.toFixed(6)} V</span></p>
+                <p>Soit <span class="value">${(quantum * 1000).toFixed(3)} mV</span></p>
+                <p>Résolution : Le convertisseur peut détecter des variations de tension d'au moins <span class="value">${(quantum * 1000).toFixed(3)} mV</span></p>
+            `;
+            document.getElementById('quantum-result').style.display = 'block';
+        });
+        
+        // Calculateur de Ns
+        document.getElementById('calculate-ns').addEventListener('click', () => {
+            const ve = parseFloat(document.getElementById('ve-input').value);
+            const pe = parseFloat(document.getElementById('pe-calc').value);
+            const bits = parseInt(document.getElementById('bits-calc').value);
+            const maxValue = Math.pow(2, bits) - 1;
+            const ns = Math.round(ve * maxValue / pe);
+            const quantum = pe / maxValue;
+            
+            document.getElementById('ns-result').innerHTML = `
+                <p><strong>Résultat détaillé :</strong></p>
+                <p>Formule : <span class="unit">N<sub>s</sub> = V<sub>e</sub> × (2<sup>n</sup> - 1) / PE</span></p>
+                <p>Application numérique : <span class="unit">N<sub>s</sub> = ${ve} × (2<sup>${bits}</sup> - 1) / ${pe} = ${ve} × ${maxValue} / ${pe}</span></p>
+                <p>Calcul intermédiaire : <span class="unit">${ve} × ${maxValue} = ${(ve * maxValue).toFixed(2)}</span></p>
+                <p>Résultat : <span class="unit">${(ve * maxValue).toFixed(2)} / ${pe} = ${(ve * maxValue / pe).toFixed(2)}</span></p>
+                <p>Valeur numérique arrondie : <span class="value">${ns}</span></p>
+                <p>En binaire (<span class="value">${bits}</span> bits) : <span class="value">${ns.toString(2).padStart(bits, '0')}</span></p>
+                <p>Quantum utilisé : <span class="value">${quantum.toFixed(6)} V</span> (${(quantum * 1000).toFixed(3)} mV)</p>
+            `;
+            document.getElementById('ns-result').style.display = 'block';
+        });
+        
+        // Calculateur de Ve
+        document.getElementById('calculate-ve').addEventListener('click', () => {
+            const ns = parseInt(document.getElementById('ns-input').value);
+            const pe = parseFloat(document.getElementById('pe-reverse').value);
+            const bits = parseInt(document.getElementById('bits-reverse').value);
+            const maxValue = Math.pow(2, bits) - 1;
+            const ve = ns * pe / maxValue;
+            const quantum = pe / maxValue;
+            
+            document.getElementById('ve-result').innerHTML = `
+                <p><strong>Résultat détaillé :</strong></p>
+                <p>Formule : <span class="unit">V<sub>e</sub> = N<sub>s</sub> × PE / (2<sup>n</sup> - 1)</span></p>
+                <p>Application numérique : <span class="unit">V<sub>e</sub> = ${ns} × ${pe} / (2<sup>${bits}</sup> - 1) = ${ns} × ${pe} / ${maxValue}</span></p>
+                <p>Calcul intermédiaire : <span class="unit">${ns} × ${pe} = ${(ns * pe).toFixed(2)}</span></p>
+                <p>Résultat : <span class="unit">${(ns * pe).toFixed(2)} / ${maxValue} = ${ve.toFixed(4)} V</span></p>
+                <p>Tension d'entrée : <span class="value">${ve.toFixed(4)} V</span></p>
+                <p>Soit <span class="value">${(ve * 1000).toFixed(2)} mV</span></p>
+                <p>Quantum utilisé : <span class="value">${quantum.toFixed(6)} V</span> (${(quantum * 1000).toFixed(3)} mV)</p>
+            `;
+            document.getElementById('ve-result').style.display = 'block';
+        });
+        
+        // Vérification de réponse à l'exercice
+        document.getElementById('check-answer').addEventListener('click', () => {
+            const userAnswer = parseFloat(document.getElementById('answer-input').value);
+            const correctAnswer = 128 * 5 / 255; // Pour un CAN 8 bits avec PE=5V
+            
+            let message = '';
+            if (Math.abs(userAnswer - correctAnswer) < 0.01) {
+                message = `
+                    <p style="color: var(--success);"><strong>Correct !</strong> La réponse est bien <span class="value">${correctAnswer.toFixed(2)} V</span>.</p>
+                    <p><strong>Explication :</strong></p>
+                    <p>Pour un CAN 8 bits avec PE = 5V :</p>
+                    <p>Nombre de valeurs : 2<sup>8</sup> - 1 = 256 - 1 = 255</p>
+                    <p>Quantum : q = 5V / 255 ≈ 0,01961 V</p>
+                    <p>Tension : V<sub>e</sub> = 128 × 0,01961 V ≈ 2,50 V</p>
+                `;
+            } else {
+                message = `
+                    <p style="color: var(--accent);"><strong>Incorrect.</strong> La bonne réponse est <span class="value">${correctAnswer.toFixed(2)} V</span>.</p>
+                    <p><strong>Explication :</strong></p>
+                    <p>Pour un CAN 8 bits avec PE = 5V :</p>
+                    <p>Nombre de valeurs : 2<sup>8</sup> - 1 = 256 - 1 = 255</p>
+                    <p>Quantum : q = 5V / 255 ≈ 0,01961 V</p>
+                    <p>Tension : V<sub>e</sub> = 128 × 0,01961 V ≈ 2,50 V</p>
+                `;
+            }
+            
+            document.getElementById('answer-result').innerHTML = message;
+            document.getElementById('answer-result').style.display = 'block';
+        });
+        
+        // Simulation du CAN
+        document.getElementById('start-simulation').addEventListener('click', startSimulation);
+        document.getElementById('stop-simulation').addEventListener('click', stopSimulation);
+        
+        function startSimulation() {
+            if (simulationRunning) return;
+            
+            simulationRunning = true;
+            startTime = Date.now();
+            const canvas = document.getElementById('signal-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Récupérer les paramètres
+            const pe = parseFloat(document.getElementById('sim-pe').value);
+            const bits = parseInt(document.getElementById('sim-bits').value);
+            const te = parseFloat(document.getElementById('sim-te').value);
+            const signalType = document.getElementById('signal-type').value;
+            const freq = parseFloat(document.getElementById('signal-freq').value);
+            const amp = parseFloat(document.getElementById('signal-amp').value);
+            const offset = parseFloat(document.getElementById('signal-offset').value);
+            
+            const maxValue = Math.pow(2, bits) - 1;
+            const quantum = pe / maxValue;
+            
+            // Ajuster la taille du canvas
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            simulationInterval = setInterval(() => {
+                const currentTime = (Date.now() - startTime) / 1000;
+                
+                // Effacer le canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Dessiner la grille
+                drawGrid(ctx, canvas.width, canvas.height);
+                
+                // Calculer et dessiner le signal
+                drawSignal(ctx, canvas.width, canvas.height, currentTime, signalType, freq, amp, offset, pe);
+                
+                // Calculer et afficher la valeur numérique actuelle
+                const currentVoltage = calculateSignalValue(currentTime, signalType, freq, amp, offset);
+                const digitalValue = Math.min(maxValue, Math.max(0, Math.round(currentVoltage / quantum)));
+                
+                // Afficher la valeur numérique
+                document.getElementById('digital-value').textContent = digitalValue.toString(2).padStart(bits, '0');
+                
+                // Afficher les informations
+                document.getElementById('simulation-result').innerHTML = `
+                    <p><strong>Résultat de conversion :</strong></p>
+                    <p>Tension d'entrée : <span class="value">${currentVoltage.toFixed(3)} V</span></p>
+                    <p>Valeur numérique : <span class="value">${digitalValue}</span> / <span class="value">${maxValue}</span></p>
+                    <p>Quantum : <span class="value">${(quantum * 1000).toFixed(3)} mV</span></p>
+                    <p>Calcul : <span class="unit">${currentVoltage.toFixed(3)} V / ${quantum.toFixed(6)} V = ${digitalValue}</span></p>
+                `;
+                document.getElementById('simulation-result').style.display = 'block';
+                
+            }, te);
+        }
+        
+        function stopSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+            simulationRunning = false;
+        }
+        
+        function drawGrid(ctx, width, height) {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 1;
+            
+            // Lignes verticales
+            for (let x = 0; x < width; x += width / 10) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            
+            // Lignes horizontales
+            for (let y = 0; y < height; y += height / 5) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            
+            // Axes
+            ctx.strokeStyle = '#343a40';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, height/2);
+            ctx.lineTo(width, height/2);
+            ctx.stroke();
+        }
+        
+        function drawSignal(ctx, width, height, time, type, freq, amp, offset, pe) {
+            ctx.strokeStyle = '#4a6fa5';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            
+            const points = 200;
+            for (let i = 0; i <= points; i++) {
+                const x = (i / points) * width;
+                const t = time - 2 + (i / points) * 2; // Afficher les 2 dernières secondes
+                const value = calculateSignalValue(t, type, freq, amp, offset);
+                
+                // Normaliser la valeur entre 0 et height
+                const y = height - (value / pe) * height;
+                
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            }
+            
+            ctx.stroke();
+            
+            // Dessiner les points d'échantillonnage
+            ctx.fillStyle = '#ff6b6b';
+            const samplePoints = 10;
+            for (let i = 0; i < samplePoints; i++) {
+                const t = time - 2 + (i / samplePoints) * 2;
+                const value = calculateSignalValue(t, type, freq, amp, offset);
+                const x = (i / samplePoints) * width;
+                const y = height - (value / pe) * height;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function calculateSignalValue(t, type, freq, amp, offset) {
+            const angle = 2 * Math.PI * freq * t;
+            
+            switch (type) {
+                case 'sine':
+                    return offset + amp * Math.sin(angle);
+                case 'triangle':
+                    return offset + amp * (2 * Math.abs(2 * (t * freq - Math.floor(t * freq + 0.5))) - 1);
+                case 'sawtooth':
+                    return offset + amp * (2 * (t * freq - Math.floor(t * freq + 0.5)));
+                case 'square':
+                    return offset + amp * (Math.sin(angle) >= 0 ? 1 : -1);
+                case 'dc':
+                    return offset;
+                default:
+                    return offset;
+            }
+        }
+
+        // Initialisation au chargement de la page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Afficher la valeur par défaut du slider
+            document.getElementById('voltage-value').textContent = document.getElementById('voltage-input').value + ' V';
+            
+            // Si l'image n'est pas trouvée, afficher un message
+            const images = document.querySelectorAll('img');
+            images.forEach(img => {
+                img.onerror = function() {
+                    this.alt = 'Image non disponible';
+                    this.style.display = 'none';
+                    const container = this.closest('.schema-container');
+                    if (container) {
+                        container.innerHTML = '<p>Image du convertisseur non disponible. Veuillez vérifier le chemin d\'accès.</p>';
+                    }
+                };
+            });
+        });
+    </script>
+</body>
+</html>
